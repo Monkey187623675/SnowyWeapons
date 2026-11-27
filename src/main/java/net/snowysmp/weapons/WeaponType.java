@@ -1,0 +1,41 @@
+package net.snowysmp.weapons;
+
+import org.bukkit.Material;
+
+public enum WeaponType {
+    FROST_SWORD("frost_sword", "Frost Sword", Rarity.COMMON, Material.DIAMOND_SWORD, "#8fdcf5",
+        "Frostbite", "Hits slow enemies and stack freeze. (Tier IV: bonus damage to frozen foes)",
+        new String[]{"Frost Wave", "Snow Roller", "Frost Nova", "Blizzard Throw"}),
+    BLIZZARD_BLADE("blizzard_blade", "Blizzard Blade", Rarity.LEGENDARY, Material.NETHERITE_SWORD, "#e8f6ff",
+        "Stormwalker", "Speed, no fall damage, snow trail, dodge chance, sprint-hit bonus.",
+        new String[]{"Triple Gale", "Phantom Cut", "Blizzard Tornado", "Winter's Wrath"}),
+    GLACIER_AXE("glacier_axe", "Glacier Axe", Rarity.COMMON, Material.DIAMOND_AXE, "#7fb4ff",
+        "Shieldbreaker", "Disables shields longer and deals bonus damage to armored targets.",
+        new String[]{"Ice Chop", "Glacial Slam", "Ice Wall", "Fault Line"}),
+    YETI_CLEAVER("yeti_cleaver", "Yeti Cleaver", Rarity.COMMON, Material.NETHERITE_AXE, "#d6e4ff",
+        "Maul", "Huge knockback and a bleed effect on hit.",
+        new String[]{"Savage Swing", "Yeti Roar", "Bonecrusher Charge", "Avalanche"}),
+    ICICLE_SPEAR("icicle_spear", "Icicle Spear", Rarity.COMMON, Material.IRON_SWORD, "#9ad7ff",
+        "Lunge", "Bonus damage on sprint-hits and reduced fall damage.",
+        new String[]{"Piercing Thrust", "Icicle Throw", "Frost Vault", "Frozen Volley"}),
+    POLAR_TRIDENT("polar_trident", "Polar Trident", Rarity.LEGENDARY, Material.NETHERITE_SWORD, "#5ee6ff",
+        "Permafrost", "Freezes water you walk on, water breathing, chill aura, bonus damage in water/rain/snow.",
+        new String[]{"Glacier Wave", "Ice Harpoon", "Frozen Cage", "Leviathan Maelstrom"});
+
+    public final String id, display, color, passive, passiveDesc;
+    public final Rarity rarity;
+    public final Material base;
+    public final String[] abilities;
+
+    WeaponType(String id, String display, Rarity rarity, Material base, String color,
+               String passive, String passiveDesc, String[] abilities) {
+        this.id = id; this.display = display; this.rarity = rarity; this.base = base;
+        this.color = color; this.passive = passive; this.passiveDesc = passiveDesc; this.abilities = abilities;
+    }
+
+    public static WeaponType byId(String id) {
+        if (id == null) return null;
+        for (WeaponType w : values()) if (w.id.equalsIgnoreCase(id)) return w;
+        return null;
+    }
+}
