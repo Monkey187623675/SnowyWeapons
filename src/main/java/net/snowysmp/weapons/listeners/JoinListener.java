@@ -28,6 +28,7 @@ public final class JoinListener implements Listener {
         pl.getServer().getScheduler().runTaskLater(pl, () -> {
             if (!p.isOnline()) return;
             if (pl.packHost() != null) pl.packHost().send(p);
+            pl.tasks.checkUpgrade(p);
             if (!pl.getConfig().getBoolean("spawn.give-on-first-join", true)) return;
             if (p.getPersistentDataContainer().has(received, PersistentDataType.BYTE)) return;
             if (SnowyWeapons.hasAnyWeapon(p)) { markReceived(pl, p); return; }

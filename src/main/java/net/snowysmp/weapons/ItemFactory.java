@@ -23,6 +23,7 @@ public final class ItemFactory {
     public static final String[] TIER_NAMES = {"Dormant", "Awakened", "Empowered", "Ascended", "Mythic"};
     public static final String[] ROMAN = {"I", "II", "III", "IV", "V"};
     private static final String[] INPUTS = {"Right-click", "Sneak + Right-click", "Offhand Right-click", "Offhand Sneak + Right-click"};
+    private static final String[] SPEAR_INPUTS = {"F key (swap hands)", "Sneak + F", "Q key (drop)", "Sneak + Q"};
     private static final int[] UNLOCK = {1, 1, 3, 5};
 
     private static SnowyWeapons pl;
@@ -97,6 +98,8 @@ public final class ItemFactory {
 
         List<Component> lore = new ArrayList<>();
         lore.add(line(w.rarity.tag + w.rarity.display + "<reset> <dark_gray>|</dark_gray> <aqua>Tier " + ROMAN[tier - 1] + " " + TIER_NAMES[tier - 1]));
+        if (w.rarity == Rarity.LEGENDARY) lore.add(line("<gold>★ Event exclusive - only one exists"));
+        String[] inputs = w.clickAbilities() ? INPUTS : SPEAR_INPUTS;
         lore.add(line(""));
         lore.add(line("<aqua>Passive: <white>" + w.passive));
         lore.add(line("<gray>" + w.passiveDesc));
@@ -105,7 +108,7 @@ public final class ItemFactory {
             boolean open = tier >= UNLOCK[i];
             String col = open ? "<green>" : "<dark_gray>";
             String lock = open ? "" : " <red>(Unlocks at Tier " + ROMAN[UNLOCK[i] - 1] + ")";
-            lore.add(line(col + "▶ " + INPUTS[i] + ": <white>" + (open ? "" : "<dark_gray>") + w.abilities[i] + lock));
+            lore.add(line(col + "▶ " + inputs[i] + ": <white>" + (open ? "" : "<dark_gray>") + w.abilities[i] + lock));
         }
         if (tier < 5) {
             lore.add(line(""));

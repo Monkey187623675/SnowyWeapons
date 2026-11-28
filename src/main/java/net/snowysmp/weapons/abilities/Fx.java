@@ -94,10 +94,71 @@ public final class Fx {
         t.setFreezeTicks(Math.min(t.getMaxFreezeTicks(), t.getFreezeTicks() + addTicks));
     }
 
+    // ---- rooting (NO jump-boost trick: amplifier 128 launches entities sky-high on modern versions) ----
+    private static final Map<UUID, Long> LOCK = new ConcurrentHashMap<>();
+
+    /** Slowness + frost visuals + velocity lock. */
     public static void root(LivingEntity t, int ticks) {
         t.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, ticks, 6, false, true));
-        t.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, ticks, 128, false, false));
         t.setFreezeTicks(t.getMaxFreezeTicks());
+        lock(t, ticks);
+    }
+
+    /** Frost visuals + velocity lock, no potion effects. */
+    public static void freezeLock(LivingEntity t, int ticks) {
+        t.setFreezeTicks(t.getMaxFreezeTicks());
+        lock(t, ticks);
+    }
+
+    private static void lock(LivingEntity t, int ticks) {
+        long now = Bukkit.getCurrentTick();
+        Long prev = LOCK.get(t.getUniqueId());
+        long until = Math.max(now + ticks, prev == null ? 0L : prev);
+        LOCK.put(t.getUniqueId(), until);
+        if (prev != null && prev > now) return;   // a lock task is already running for this entity
+        new BukkitRunnable() {
+            @Override public void run() {
+                long end = LOCK.getOrDefault(t.getUniqueId(), 0L);
+                if (t.isDead() || !t.isValid() || Bukkit.getCurrentTick() >= end) {
+                    LOCK.remove(t.getUniqueId());
+                    cancel();
+                    return;
+                }
+                Vector v = t.getVelocity();
+                t.setVelocity(new Vector(0, Math.min(v.getY(), 0.0), 0));
+            }
+        }.runTaskTimer(pl(), 0L, 1L);
+    }
+
+    // ---- particle density ----
+    public static volatile double mult = 1.5;
+
+    public static void loadConfig() {
+        mult = Math.max(0.0, Math.min(4.0, pl().getConfig().getDouble("effects.particle-multiplier", 1.5)));
+    }
+
+    private static int scaled(int c) {
+        if (c <= 0) return c;
+        if (mult <= 0) return 0;
+        return Math.min(600, Math.max(1, (int) Math.round(c * mult)));
+    }
+
+    public static void sp(World w, Particle p, Location l, int c, double ox, double oy, double oz, double ex) {
+        int k = scaled(c);
+        if (k <= 0 && c > 0) return;
+        w.spawnParticle(p, l, k, ox, oy, oz, ex);
+    }
+
+    public static <T> void sp(World w, Particle p, Location l, int c, double ox, double oy, double oz, double ex, T data) {
+        int k = scaled(c);
+        if (k <= 0 && c > 0) return;
+        w.spawnParticle(p, l, k, ox, oy, oz, ex, data);
+    }
+
+    public static void sp(World w, Particle p, double x, double y, double z, int c, double ox, double oy, double oz, double ex) {
+        int k = scaled(c);
+        if (k <= 0 && c > 0) return;
+        w.spawnParticle(p, x, y, z, k, ox, oy, oz, ex);
     }
 
     public static void noFall(Player p, int ticks) {
@@ -143,7 +204,7 @@ public final class Fx {
     public static void ring(Location c, double r, Particle p, int pts) {
         for (int i = 0; i < pts; i++) {
             double a = 2 * Math.PI * i / pts;
-            c.getWorld().spawnParticle(p, c.getX() + Math.cos(a) * r, c.getY(), c.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
+            Fx.sp(c.getWorld(), p, c.getX() + Math.cos(a) * r, c.getY(), c.getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
         }
     }
 
@@ -153,17 +214,17 @@ public final class Fx {
         if (len < 0.01) return;
         d.normalize();
         for (double i = 0; i <= len; i += step)
-            a.getWorld().spawnParticle(p, a.clone().add(d.clone().multiply(i)), 1, 0, 0, 0, 0);
+            Fx.sp(a.getWorld(), p, a.clone().add(d.clone().multiply(i)), 1, 0, 0, 0, 0);
     }
 
     public static void dust(Location l, int rgb, float size, int n, double spread) {
-        l.getWorld().spawnParticle(Particle.DUST, l, n, spread, spread, spread, 0, new Particle.DustOptions(Color.fromRGB(rgb), size));
+        Fx.sp(l.getWorld(), Particle.DUST, l, n, spread, spread, spread, 0, new Particle.DustOptions(Color.fromRGB(rgb), size));
     }
 
     public static void iceBurst(Location l, int n) {
         World w = l.getWorld();
-        w.spawnParticle(Particle.BLOCK, l, n, 0.6, 0.6, 0.6, 0, Material.ICE.createBlockData());
-        w.spawnParticle(Particle.SNOWFLAKE, l, n / 2, 0.6, 0.6, 0.6, 0.08);
+        Fx.sp(w, Particle.BLOCK, l, n, 0.6, 0.6, 0.6, 0, Material.ICE.createBlockData());
+        Fx.sp(w, Particle.SNOWFLAKE, l, n / 2, 0.6, 0.6, 0.6, 0.08);
     }
 
     /** A falling icicle that lands on ground and hurts entities around it. */
@@ -183,8 +244,8 @@ public final class Fx {
                     return;
                 }
                 Location l = new Location(w, ground.getX(), y, ground.getZ());
-                w.spawnParticle(Particle.END_ROD, l, 2, 0.05, 0.4, 0.05, 0);
-                w.spawnParticle(Particle.BLOCK, l, 3, 0.1, 0.5, 0.1, 0, Material.PACKED_ICE.createBlockData());
+                Fx.sp(w, Particle.END_ROD, l, 2, 0.05, 0.4, 0.05, 0);
+                Fx.sp(w, Particle.BLOCK, l, 3, 0.1, 0.5, 0.1, 0, Material.PACKED_ICE.createBlockData());
             }
         }.runTaskTimer(pl(), 0L, 1L);
     }

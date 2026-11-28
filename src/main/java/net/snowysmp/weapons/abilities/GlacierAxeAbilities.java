@@ -31,9 +31,9 @@ public final class GlacierAxeAbilities implements WeaponAbilities {
         Location eye = p.getEyeLocation();
         Vector d = eye.getDirection();
         Location impact = eye.clone().add(d.clone().multiply(2.2));
-        w.spawnParticle(Particle.BLOCK, impact, 40, 0.7, 0.5, 0.7, 0, Material.ICE.createBlockData());
-        w.spawnParticle(Particle.CRIT, impact, 30, 0.6, 0.5, 0.6, 0.4);
-        w.spawnParticle(Particle.SWEEP_ATTACK, impact, 2, 0.4, 0.3, 0.4, 0);
+        Fx.sp(w, Particle.BLOCK, impact, 40, 0.7, 0.5, 0.7, 0, Material.ICE.createBlockData());
+        Fx.sp(w, Particle.CRIT, impact, 30, 0.6, 0.5, 0.6, 0.4);
+        Fx.sp(w, Particle.SWEEP_ATTACK, impact, 2, 0.4, 0.3, 0.4, 0);
         for (LivingEntity t : Fx.cone(p, c.range(3.8), 50)) {
             Fx.hurt(p, t, c.dmg(9));
             if (t instanceof Player pl && pl.isBlocking()) {
@@ -61,7 +61,7 @@ public final class GlacierAxeAbilities implements WeaponAbilities {
                 t++;
                 if (!p.isOnline() || t > 50) { cancel(); return; }
                 if (t > 4 && p.isOnGround()) { cancel(); land(c, d); return; }
-                p.getWorld().spawnParticle(Particle.SNOWFLAKE, p.getLocation(), 6, 0.3, 0.1, 0.3, 0.02);
+                Fx.sp(p.getWorld(), Particle.SNOWFLAKE, p.getLocation(), 6, 0.3, 0.1, 0.3, 0.02);
             }
         }.runTaskTimer(Fx.pl(), 2L, 1L);
         return true;
@@ -87,8 +87,8 @@ public final class GlacierAxeAbilities implements WeaponAbilities {
                 Location l = origin.clone().add(d.clone().multiply(i));
                 Location g = Fx.ground(l.clone().add(0, 2, 0), 5);
                 if (g == null) { cancel(); return; }
-                w.spawnParticle(Particle.BLOCK, g, 18, 0.5, 0.6, 0.5, 0, Material.PACKED_ICE.createBlockData());
-                w.spawnParticle(Particle.END_ROD, g, 4, 0.3, 0.8, 0.3, 0.02);
+                Fx.sp(w, Particle.BLOCK, g, 18, 0.5, 0.6, 0.5, 0, Material.PACKED_ICE.createBlockData());
+                Fx.sp(w, Particle.END_ROD, g, 4, 0.3, 0.8, 0.3, 0.02);
                 if (i % 2 == 0) Fx.sound(g, "minecraft:block.glass.break", 0.5f, 1.6f);
                 double width = c.tier >= 4 ? 2.2 : 1.7;
                 for (LivingEntity e : Fx.near(p, g, width)) {
@@ -150,8 +150,8 @@ public final class GlacierAxeAbilities implements WeaponAbilities {
                     Location l = o.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r);
                     Location g = Fx.ground(l.clone().add(0, 2, 0), 5);
                     if (g == null) continue;
-                    w.spawnParticle(Particle.BLOCK, g, 5, 0.2, 0.7, 0.2, 0, Material.PACKED_ICE.createBlockData());
-                    w.spawnParticle(Particle.SNOWFLAKE, g, 2, 0.2, 0.9, 0.2, 0.03);
+                    Fx.sp(w, Particle.BLOCK, g, 5, 0.2, 0.7, 0.2, 0, Material.PACKED_ICE.createBlockData());
+                    Fx.sp(w, Particle.SNOWFLAKE, g, 2, 0.2, 0.9, 0.2, 0.03);
                 }
                 Fx.sound(o.clone().add(r, 0, 0), "minecraft:block.glass.break", 0.5f, 1.2f);
                 for (LivingEntity e : Fx.near(p, o, r + 0.6)) {

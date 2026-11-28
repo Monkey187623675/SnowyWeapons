@@ -53,10 +53,10 @@ public final class BlizzardBladeAbilities implements WeaponAbilities {
                 for (double s = -1.6; s <= 1.6; s += 0.4) {
                     double curve = Math.abs(s) * 0.5;
                     Location l = cur.clone().add(side.clone().multiply(s)).subtract(d.clone().multiply(curve));
-                    w.spawnParticle(Particle.SNOWFLAKE, l, 1, 0, 0, 0, 0);
-                    if (Math.abs(s) < 0.5) w.spawnParticle(Particle.END_ROD, l, 1, 0, 0, 0, 0);
+                    Fx.sp(w, Particle.SNOWFLAKE, l, 1, 0, 0, 0, 0);
+                    if (Math.abs(s) < 0.5) Fx.sp(w, Particle.END_ROD, l, 1, 0, 0, 0, 0);
                 }
-                w.spawnParticle(Particle.CLOUD, cur, 3, 0.4, 0.3, 0.4, 0.01);
+                Fx.sp(w, Particle.CLOUD, cur, 3, 0.4, 0.3, 0.4, 0.01);
                 for (LivingEntity e : Fx.near(p, cur, 1.8)) {
                     if (!hit.add(e.getUniqueId())) continue;
                     Fx.hurt(p, e, c.dmg(6));
@@ -96,8 +96,8 @@ public final class BlizzardBladeAbilities implements WeaponAbilities {
             for (LivingEntity e : targets) {
                 if (e.isDead()) continue;
                 Location l = e.getLocation().add(0, e.getHeight() / 2, 0);
-                w.spawnParticle(Particle.SWEEP_ATTACK, l, 3, 0.5, 0.4, 0.5, 0);
-                w.spawnParticle(Particle.CRIT, l, 25, 0.4, 0.5, 0.4, 0.3);
+                Fx.sp(w, Particle.SWEEP_ATTACK, l, 3, 0.5, 0.4, 0.5, 0);
+                Fx.sp(w, Particle.CRIT, l, 25, 0.4, 0.5, 0.4, 0.3);
                 Fx.hurt(p, e, c.dmg(11));
                 Fx.freeze(e, 60);
                 Fx.sound(l, "minecraft:entity.player.attack.sweep", 1f, 0.6f);
@@ -124,8 +124,8 @@ public final class BlizzardBladeAbilities implements WeaponAbilities {
                     double r = 0.5 + y * 0.45;
                     double a = t * 0.5 + y * 2.2;
                     Location l = cur.clone().add(Math.cos(a) * r, y, Math.sin(a) * r);
-                    w.spawnParticle(Particle.SNOWFLAKE, l, 1, 0, 0, 0, 0);
-                    if (((int) (y * 4)) % 2 == 0) w.spawnParticle(Particle.CLOUD, l, 1, 0, 0, 0, 0);
+                    Fx.sp(w, Particle.SNOWFLAKE, l, 1, 0, 0, 0, 0);
+                    if (((int) (y * 4)) % 2 == 0) Fx.sp(w, Particle.CLOUD, l, 1, 0, 0, 0, 0);
                 }
                 for (LivingEntity e : Fx.near(p, cur.clone().add(0, 2, 0), radius + 1.5)) {
                     Vector pull = cur.toVector().subtract(e.getLocation().toVector()).setY(0);
@@ -157,7 +157,7 @@ public final class BlizzardBladeAbilities implements WeaponAbilities {
                 for (int i = 0; i < 24; i++) {
                     double a = rnd.nextDouble() * Math.PI * 2;
                     double rr = Math.sqrt(rnd.nextDouble()) * r;
-                    w.spawnParticle(Particle.SNOWFLAKE, o.getX() + Math.cos(a) * rr, o.getY() + rnd.nextDouble() * 8,
+                    Fx.sp(w, Particle.SNOWFLAKE, o.getX() + Math.cos(a) * rr, o.getY() + rnd.nextDouble() * 8,
                         o.getZ() + Math.sin(a) * rr, 1, 0, -0.1, 0, 0.05);
                 }
                 if (t % 4 == 0) Fx.ring(o.clone().add(0, 0.3, 0), r, Particle.CLOUD, 40);
@@ -175,7 +175,7 @@ public final class BlizzardBladeAbilities implements WeaponAbilities {
                         Location el = e.getLocation();
                         w.strikeLightningEffect(el);
                         Fx.hurt(p, e, c.dmg(7));
-                        w.spawnParticle(Particle.ELECTRIC_SPARK, el, 30, 0.5, 1, 0.5, 0.1);
+                        Fx.sp(w, Particle.ELECTRIC_SPARK, el, 30, 0.5, 1, 0.5, 0.1);
                     }
                 }
                 if (t >= dur) {
@@ -186,8 +186,8 @@ public final class BlizzardBladeAbilities implements WeaponAbilities {
                         if (away.lengthSquared() > 0.01) away.normalize();
                         e.setVelocity(away.multiply(1.2).setY(0.8));
                     }
-                    w.spawnParticle(Particle.EXPLOSION_EMITTER, o, 2, 0.5, 0.2, 0.5, 0);
-                    w.spawnParticle(Particle.SNOWFLAKE, o.clone().add(0, 1, 0), 250, r / 2, 1.5, r / 2, 0.3);
+                    Fx.sp(w, Particle.EXPLOSION_EMITTER, o, 2, 0.5, 0.2, 0.5, 0);
+                    Fx.sp(w, Particle.SNOWFLAKE, o.clone().add(0, 1, 0), 250, r / 2, 1.5, r / 2, 0.3);
                     Fx.ring(o.clone().add(0, 0.3, 0), r, Particle.END_ROD, 80);
                     Fx.sound(o, "minecraft:block.glass.break", 1.5f, 0.5f);
                     Fx.sound(o, "minecraft:entity.generic.explode", 1.2f, 0.7f);

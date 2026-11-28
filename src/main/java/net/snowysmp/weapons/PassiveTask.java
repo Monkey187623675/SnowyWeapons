@@ -1,5 +1,6 @@
 package net.snowysmp.weapons;
 
+import net.snowysmp.weapons.abilities.Auras;
 import net.snowysmp.weapons.abilities.Fx;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -25,6 +26,11 @@ public final class PassiveTask extends BukkitRunnable {
             ItemStack main = p.getInventory().getItemInMainHand();
             ItemStack off = p.getInventory().getItemInOffHand();
             WeaponType wm = ItemFactory.typeOf(main), wo = ItemFactory.typeOf(off);
+            if (tick % 2 == 0) {
+                if (wm != null) Auras.hold(p, wm, ItemFactory.tier(main), tick / 2);
+                else if (wo != null) Auras.hold(p, wo, ItemFactory.tier(off), tick / 2);
+            }
+            if (tick % 100 == 0) pl.tasks.checkUpgrade(p);
             if (wm == WeaponType.BLIZZARD_BLADE) blade(p, ItemFactory.tier(main));
             else if (wo == WeaponType.BLIZZARD_BLADE) blade(p, ItemFactory.tier(off));
             if (wm == WeaponType.POLAR_TRIDENT) trident(p, ItemFactory.tier(main));
@@ -36,12 +42,12 @@ public final class PassiveTask extends BukkitRunnable {
         p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 30, tier >= 3 ? 1 : 0, true, false));
         var l = p.getLocation();
         if (p.isSprinting()) {
-            p.getWorld().spawnParticle(Particle.SNOWFLAKE, l, 6, 0.25, 0.1, 0.25, 0.01);
-            p.getWorld().spawnParticle(Particle.CLOUD, l, 2, 0.2, 0.05, 0.2, 0.01);
+            Fx.sp(p.getWorld(), Particle.SNOWFLAKE, l, 6, 0.25, 0.1, 0.25, 0.01);
+            Fx.sp(p.getWorld(), Particle.CLOUD, l, 2, 0.2, 0.05, 0.2, 0.01);
         }
         if (tick % 3 == 0) {  // legendary aura
             double a = tick * 0.35;
-            p.getWorld().spawnParticle(Particle.SNOWFLAKE, l.clone().add(Math.cos(a) * 0.8, 1 + Math.sin(a * 0.5) * 0.6, Math.sin(a) * 0.8), 1, 0, 0, 0, 0);
+            Fx.sp(p.getWorld(), Particle.SNOWFLAKE, l.clone().add(Math.cos(a) * 0.8, 1 + Math.sin(a * 0.5) * 0.6, Math.sin(a) * 0.8), 1, 0, 0, 0, 0);
         }
     }
 
@@ -59,8 +65,8 @@ public final class PassiveTask extends BukkitRunnable {
         }
         if (tick % 3 == 0) {  // legendary aura
             double a = tick * 0.3;
-            p.getWorld().spawnParticle(Particle.CLOUD, l.clone().add(Math.cos(a) * 0.9, 0.2, Math.sin(a) * 0.9), 1, 0.05, 0.05, 0.05, 0);
-            p.getWorld().spawnParticle(Particle.SNOWFLAKE, l.clone().add(0, 1, 0), 1, 0.5, 0.6, 0.5, 0.01);
+            Fx.sp(p.getWorld(), Particle.CLOUD, l.clone().add(Math.cos(a) * 0.9, 0.2, Math.sin(a) * 0.9), 1, 0.05, 0.05, 0.05, 0);
+            Fx.sp(p.getWorld(), Particle.SNOWFLAKE, l.clone().add(0, 1, 0), 1, 0.5, 0.6, 0.5, 0.01);
         }
         if (tick % 10 == 0) {  // chill aura
             double r = 4 + tier * 0.4;

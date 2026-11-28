@@ -44,11 +44,11 @@ public final class PolarTridentAbilities implements WeaponAbilities {
                 for (double s = -3; s <= 3; s += 0.5) {
                     for (double h = 0; h <= 2.5; h += 0.5) {
                         Location l = cur.clone().add(side.clone().multiply(s)).add(0, h, 0);
-                        w.spawnParticle(Particle.DUST, l, 1, 0.1, 0.1, 0.1, 0, new Particle.DustOptions(Color.fromRGB(70, 170, 255), 1.4f));
-                        if (h > 2) w.spawnParticle(Particle.SNOWFLAKE, l, 1, 0.1, 0.1, 0.1, 0.02);
+                        Fx.sp(w, Particle.DUST, l, 1, 0.1, 0.1, 0.1, 0, new Particle.DustOptions(Color.fromRGB(70, 170, 255), 1.4f));
+                        if (h > 2) Fx.sp(w, Particle.SNOWFLAKE, l, 1, 0.1, 0.1, 0.1, 0.02);
                     }
                 }
-                w.spawnParticle(Particle.SPLASH, cur.clone().add(0, 1, 0), 30, 3, 1, 0.5, 0.2);
+                Fx.sp(w, Particle.SPLASH, cur.clone().add(0, 1, 0), 30, 3, 1, 0.5, 0.2);
                 if (t <= 10) p.setVelocity(new Vector(d.getX() * 0.9, Math.max(0, p.getVelocity().getY()), d.getZ() * 0.9));
                 if (t % 3 == 0) Fx.sound(cur, "minecraft:entity.dolphin.splash", 0.8f, 0.8f);
                 for (LivingEntity e : Fx.near(p, cur.clone().add(0, 1, 0), 3.6)) {
@@ -96,7 +96,7 @@ public final class PolarTridentAbilities implements WeaponAbilities {
                 double dist = pull.length();
                 if (tick <= 10 && dist > 2.5) t.setVelocity(pull.normalize().multiply(Math.min(1.6, dist * 0.25)));
                 if (tick > 10) Fx.root(t, 5);
-                w.spawnParticle(Particle.BLOCK, b, 8, 0.4, 0.6, 0.4, 0, Material.ICE.createBlockData());
+                Fx.sp(w, Particle.BLOCK, b, 8, 0.4, 0.6, 0.4, 0, Material.ICE.createBlockData());
                 if (tick >= 18) {
                     cancel();
                     Fx.hurt(p, t, c.dmg(16));
@@ -134,8 +134,8 @@ public final class PolarTridentAbilities implements WeaponAbilities {
                 tick += 5;
                 if (t.isDead()) { cancel(); return; }
                 Location l = t.getLocation();
-                w.spawnParticle(Particle.BLOCK, l, 10, 0.4, 0.2, 0.4, 0, Material.PACKED_ICE.createBlockData());
-                w.spawnParticle(Particle.SNOWFLAKE, l.clone().add(0, 1, 0), 8, 0.5, 0.8, 0.5, 0.02);
+                Fx.sp(w, Particle.BLOCK, l, 10, 0.4, 0.2, 0.4, 0, Material.PACKED_ICE.createBlockData());
+                Fx.sp(w, Particle.SNOWFLAKE, l.clone().add(0, 1, 0), 8, 0.5, 0.8, 0.5, 0.02);
                 if (tick % 20 == 0) {
                     Fx.hurt(p, t, c.dmg(2.5));
                     Fx.sound(l, "minecraft:block.amethyst_block.hit", 1f, 0.8f);
@@ -170,8 +170,8 @@ public final class PolarTridentAbilities implements WeaponAbilities {
                     for (int i = 0; i < 10; i++) {
                         double a = t * (0.35 - ring * 0.04) + i * (Math.PI * 2 / 10);
                         Location l = o.clone().add(Math.cos(a) * rr, 0.3 + (4 - ring) * 0.15, Math.sin(a) * rr);
-                        w.spawnParticle(Particle.DUST, l, 1, 0, 0, 0, 0, new Particle.DustOptions(Color.fromRGB(80, 200, 255), 1.3f));
-                        if (i % 3 == 0) w.spawnParticle(Particle.SNOWFLAKE, l, 1, 0, 0, 0, 0);
+                        Fx.sp(w, Particle.DUST, l, 1, 0, 0, 0, 0, new Particle.DustOptions(Color.fromRGB(80, 200, 255), 1.3f));
+                        if (i % 3 == 0) Fx.sp(w, Particle.SNOWFLAKE, l, 1, 0, 0, 0, 0);
                     }
                 }
                 // serpent: chain of ice segments orbiting
@@ -180,8 +180,8 @@ public final class PolarTridentAbilities implements WeaponAbilities {
                 for (int s = 0; s < 14; s++) {
                     double a = headA - s * 0.13;
                     Location l = o.clone().add(Math.cos(a) * r * 0.65, 1.5 + Math.sin(t * 0.2 + s * 0.4) * 0.8, Math.sin(a) * r * 0.65);
-                    w.spawnParticle(Particle.BLOCK, l, 3, 0.15, 0.15, 0.15, 0, Material.PACKED_ICE.createBlockData());
-                    w.spawnParticle(Particle.END_ROD, l, 1, 0, 0, 0, 0);
+                    Fx.sp(w, Particle.BLOCK, l, 3, 0.15, 0.15, 0.15, 0, Material.PACKED_ICE.createBlockData());
+                    Fx.sp(w, Particle.END_ROD, l, 1, 0, 0, 0, 0);
                     if (s == 0) head = l;
                 }
                 List<LivingEntity> in = Fx.near(p, o, r);
@@ -209,8 +209,8 @@ public final class PolarTridentAbilities implements WeaponAbilities {
                     if (away.lengthSquared() > 0.01) away.normalize();
                     e.setVelocity(away.multiply(1.1).setY(0.8));
                 }
-                w.spawnParticle(Particle.EXPLOSION_EMITTER, o, 3, 1, 0.3, 1, 0);
-                w.spawnParticle(Particle.BLOCK, o.clone().add(0, 0.5, 0), 300, r / 2.5, 0.6, r / 2.5, 0, Material.ICE.createBlockData());
+                Fx.sp(w, Particle.EXPLOSION_EMITTER, o, 3, 1, 0.3, 1, 0);
+                Fx.sp(w, Particle.BLOCK, o.clone().add(0, 0.5, 0), 300, r / 2.5, 0.6, r / 2.5, 0, Material.ICE.createBlockData());
                 Fx.ring(o.clone().add(0, 0.3, 0), r * 0.7, Particle.END_ROD, 90);
                 Fx.sound(o, "minecraft:block.glass.break", 1.6f, 0.4f);
                 Fx.sound(o, "minecraft:entity.generic.explode", 1.2f, 0.6f);

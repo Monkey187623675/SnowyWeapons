@@ -95,13 +95,40 @@ public final class TaskManager {
             if (cur < required(list.get(i), w)) { done = false; break; }
         }
         if (done) {
-            ItemFactory.setTier(it, tier + 1);
-            celebrate(p, w, tier + 1);
+            if (tier + 1 <= pl.progression.maxTier()) {
+                ItemFactory.setTier(it, tier + 1);
+                celebrate(p, w, tier + 1);
+            } else {
+                ItemFactory.refresh(it);
+                p.sendMessage(ItemFactory.line("<yellow>Tier " + ItemFactory.ROMAN[tier] + " requirements complete! It unlocks on <white>Day "
+                    + pl.progression.dayForTier(tier + 1) + "<yellow> (today is Day " + pl.progression.day() + ")."));
+            }
         } else {
             ItemFactory.refresh(it);
             p.sendActionBar(ItemFactory.line("<aqua>" + w.display + " <gray>progress updated <dark_gray>(/snowy progress)"));
         }
         p.getInventory().setItem(slot, it);
+    }
+
+    /** Upgrades a weapon whose tasks are done once the daily tier cap allows it. */
+    public void checkUpgrade(Player p) {
+        int slot = ItemFactory.findSlot(p);
+        if (slot < 0) return;
+        ItemStack it = p.getInventory().getItem(slot);
+        WeaponType w = ItemFactory.typeOf(it);
+        if (w == null) return;
+        int tier = ItemFactory.tier(it);
+        if (tier >= 5 || tier + 1 > pl.progression.maxTier()) return;
+        List<TaskDef> list = forTier(w, tier + 1);
+        if (list.isEmpty()) return;
+        PersistentDataContainer pdc = it.getItemMeta().getPersistentDataContainer();
+        for (int i = 0; i < list.size(); i++) {
+            int cur = pdc.getOrDefault(ItemFactory.progressKey(tier + 1, i), PersistentDataType.INTEGER, 0);
+            if (cur < required(list.get(i), w)) return;
+        }
+        ItemFactory.setTier(it, tier + 1);
+        p.getInventory().setItem(slot, it);
+        celebrate(p, w, tier + 1);
     }
 
     private void celebrate(Player p, WeaponType w, int newTier) {

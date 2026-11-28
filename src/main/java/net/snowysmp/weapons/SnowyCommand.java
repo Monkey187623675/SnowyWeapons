@@ -52,7 +52,20 @@ public final class SnowyCommand implements CommandExecutor, TabCompleter {
                 WeaponType w = WeaponType.byId(a[2]);
                 if (t == null || w == null) { msg(s, "<red>Unknown player or weapon."); return true; }
                 int tier = 1;
-                if (a.length > 3) try { tier = Integer.parseInt(a[3]); } catch (NumberFormatException ignored) {}
+                boolean force = false;
+                for (int i = 3; i < a.length; i++) {
+                    if (a[i].equalsIgnoreCase("force")) force = true;
+                    else try { tier = Integer.parseInt(a[i]); } catch (NumberFormatException ignored) {}
+                }
+                if (w.rarity == Rarity.LEGENDARY) {
+                    String holder = pl.progression.legendaryHolder(w);
+                    if (holder != null && !force) {
+                        msg(s, "<red>Only one " + w.display + " exists and it was given to <white>" + holder
+                            + "<red>. Use <white>/snowy legendary release " + w.id + "<red> if it was lost, or add <white>force<red>.");
+                        return true;
+                    }
+                    pl.progression.setLegendaryHolder(w, t.getName(), t.getUniqueId());
+                }
                 pl.give(t, w, Math.max(1, Math.min(5, tier)));
                 msg(s, "<green>Gave " + w.display + " (Tier " + tier + ") to " + t.getName());
             }
@@ -70,12 +83,41 @@ public final class SnowyCommand implements CommandExecutor, TabCompleter {
                     msg(s, "<green>Tier set.");
                 } catch (NumberFormatException e) { msg(s, "<red>Tier must be 1-5."); }
             }
+            case "day" -> {
+                msg(s, "<aqua>Day <white>" + pl.progression.day() + "<aqua> - weapons can reach up to <white>Tier "
+                    + ItemFactory.ROMAN[pl.progression.maxTier() - 1] + "<aqua> (started " + pl.progression.startDate() + ").");
+            }
+            case "startday" -> {
+                if (!admin) { msg(s, "<red>No permission."); return true; }
+                if (a.length < 2) { msg(s, "<red>/snowy startday <today|yyyy-MM-dd>"); return true; }
+                try {
+                    java.time.LocalDate d = a[1].equalsIgnoreCase("today") ? pl.progression.today() : java.time.LocalDate.parse(a[1]);
+                    pl.progression.setStart(d);
+                    msg(s, "<green>Day 1 is now " + d + ". Today is Day " + pl.progression.day() + " (max Tier "
+                        + ItemFactory.ROMAN[pl.progression.maxTier() - 1] + ").");
+                } catch (Exception ex) { msg(s, "<red>Use a date like 2026-12-01, or 'today'."); }
+            }
+            case "legendary" -> {
+                if (!admin) { msg(s, "<red>No permission."); return true; }
+                if (a.length >= 3 && a[1].equalsIgnoreCase("release")) {
+                    WeaponType w = WeaponType.byId(a[2]);
+                    if (w == null || w.rarity != Rarity.LEGENDARY) { msg(s, "<red>Use blizzard_blade or polar_trident."); return true; }
+                    pl.progression.releaseLegendary(w);
+                    msg(s, "<green>" + w.display + " released - it can be given out again.");
+                } else {
+                    for (WeaponType w : WeaponType.values()) {
+                        if (w.rarity != Rarity.LEGENDARY) continue;
+                        String h = pl.progression.legendaryHolder(w);
+                        msg(s, "<gold>" + w.display + "<gray>: " + (h == null ? "<green>not yet given out" : "held by <white>" + h));
+                    }
+                }
+            }
             case "reload" -> {
                 if (!admin) { msg(s, "<red>No permission."); return true; }
                 pl.reload();
                 msg(s, "<green>SnowyWeapons reloaded.");
             }
-            default -> msg(s, "<gray>/snowy <progress|choose" + (admin ? "|give|settier|reload" : "") + ">");
+            default -> msg(s, "<gray>/snowy <progress|choose|day" + (admin ? "|give|settier|startday|legendary|reload" : "") + ">");
         }
         return true;
     }
@@ -84,12 +126,18 @@ public final class SnowyCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender s, Command c, String l, String[] a) {
         List<String> out = new ArrayList<>();
         if (a.length == 1) {
-            out.addAll(List.of("progress", "choose"));
-            if (s.hasPermission("snowy.admin")) out.addAll(List.of("give", "settier", "reload"));
+            out.addAll(List.of("progress", "choose", "day"));
+            if (s.hasPermission("snowy.admin")) out.addAll(List.of("give", "settier", "startday", "legendary", "reload"));
         } else if (s.hasPermission("snowy.admin") && a.length == 2 && (a[0].equalsIgnoreCase("give") || a[0].equalsIgnoreCase("settier"))) {
             for (Player p : Bukkit.getOnlinePlayers()) out.add(p.getName());
         } else if (s.hasPermission("snowy.admin") && a.length == 3 && a[0].equalsIgnoreCase("give")) {
             for (WeaponType w : WeaponType.values()) out.add(w.id);
+        } else if (s.hasPermission("snowy.admin") && a.length == 2 && a[0].equalsIgnoreCase("legendary")) {
+            out.add("release");
+        } else if (s.hasPermission("snowy.admin") && a.length == 3 && a[0].equalsIgnoreCase("legendary")) {
+            out.addAll(List.of("blizzard_blade", "polar_trident"));
+        } else if (s.hasPermission("snowy.admin") && a.length == 2 && a[0].equalsIgnoreCase("startday")) {
+            out.add("today");
         } else if (s.hasPermission("snowy.admin") && a.length == 3 && a[0].equalsIgnoreCase("settier")) {
             out.addAll(List.of("1", "2", "3", "4", "5"));
         }

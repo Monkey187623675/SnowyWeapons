@@ -1,7 +1,7 @@
 # ===================== SnowyWeapons config =====================
 spawn:
   give-on-first-join: true
-  mode: random          # random = weighted random weapon | choose = player picks from a menu
+  mode: random          # random / choose pick from the 4 COMMON weapons only. Blizzard Blade and Polar Trident are event-only.
   soulbound: true       # weapons never drop on death and return on respawn
 
 resource-pack:
@@ -15,6 +15,17 @@ resource-pack:
   url: ""
   sha1: ""              # only needed for Option B (optional)
   force: false
+
+# Tier unlocks by server day. Day 1 = the day you set with /snowy startday (defaults to the first day the plugin ran).
+# Index = day, value = highest tier allowed that day. Day 5+ = Tier V.
+progression:
+  enabled: true
+  start-date: ""        # optional override, e.g. "2026-12-01". Or use /snowy startday <date|today>
+  timezone: ""          # optional, e.g. "America/New_York". Empty = server timezone
+  max-tier-by-day: [1, 2, 3, 4, 5]
+
+effects:
+  particle-multiplier: 1.5   # 0 = no particles, 1 = light, 1.5 = default, 3 = heavy
 
 scaling:
   damage-per-tier: 0.15     # +15% ability/melee damage per tier above I
@@ -42,13 +53,15 @@ rarity:
 weapons:
   frost_sword:
     weight: 21
+    damage-multiplier: 0.7     # nerfed
+    cooldown-multiplier: 1.5   # nerfed
     tasks:
       2: [ {type: KILL_MOB, amount: 25} ]
       3: [ {type: KILL_MOB, amount: 50}, {type: CRAFT, item: SNOW_BLOCK, amount: 16} ]
       4: [ {type: KILL_ENTITY, entities: [STRAY, POLAR_BEAR], amount: 10}, {type: CRAFT, item: PACKED_ICE, amount: 4} ]
       5: [ {type: BOSS, entities: [WITHER, WARDEN, ENDER_DRAGON, ELDER_GUARDIAN], amount: 1} ]
   blizzard_blade:
-    weight: 8
+    weight: 0      # event-only: only ONE exists. Hand it out with /snowy give <player> blizzard_blade
     tasks:
       2: [ {type: KILL_MOB, amount: 25} ]
       3: [ {type: KILL_MOB, amount: 50}, {type: CRAFT, item: BLUE_ICE, amount: 4} ]
@@ -76,7 +89,7 @@ weapons:
       4: [ {type: KILL_ENTITY, entities: [PILLAGER, PHANTOM], amount: 8}, {type: CRAFT, item: CROSSBOW, amount: 1} ]
       5: [ {type: BOSS, entities: [WITHER, WARDEN, ENDER_DRAGON, ELDER_GUARDIAN], amount: 1} ]
   polar_trident:
-    weight: 8
+    weight: 0      # event-only: only ONE exists. Hand it out with /snowy give <player> polar_trident
     tasks:
       2: [ {type: KILL_MOB, amount: 25} ]
       3: [ {type: KILL_MOB, amount: 50}, {type: CRAFT, item: BLUE_ICE, amount: 4} ]

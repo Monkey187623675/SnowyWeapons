@@ -2,6 +2,7 @@ package net.snowysmp.weapons.listeners;
 
 import net.kyori.adventure.text.Component;
 import net.snowysmp.weapons.ItemFactory;
+import net.snowysmp.weapons.Rarity;
 import net.snowysmp.weapons.SnowyWeapons;
 import net.snowysmp.weapons.TempBlocks;
 import net.snowysmp.weapons.WeaponType;
@@ -27,7 +28,7 @@ public final class MiscListener implements Listener {
     public static void openChooser(Player p) {
         Inventory inv = Bukkit.createInventory(new Holder(), 9, Component.text("Choose your weapon"));
         int slot = 1;
-        for (WeaponType w : WeaponType.values()) inv.setItem(slot++, ItemFactory.create(w, 1));
+        for (WeaponType w : WeaponType.values()) if (w.rarity == Rarity.COMMON) inv.setItem(slot++, ItemFactory.create(w, 1));
         p.openInventory(inv);
     }
 

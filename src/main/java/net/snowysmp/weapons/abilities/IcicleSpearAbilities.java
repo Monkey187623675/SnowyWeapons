@@ -66,8 +66,8 @@ public final class IcicleSpearAbilities implements WeaponAbilities {
                         Fx.sound(cur, "minecraft:block.glass.break", 1f, 1.5f);
                         return;
                     }
-                    w.spawnParticle(Particle.END_ROD, cur, 2, 0.03, 0.03, 0.03, 0);
-                    w.spawnParticle(Particle.SNOWFLAKE, cur, 1, 0.1, 0.1, 0.1, 0);
+                    Fx.sp(w, Particle.END_ROD, cur, 2, 0.03, 0.03, 0.03, 0);
+                    Fx.sp(w, Particle.SNOWFLAKE, cur, 1, 0.1, 0.1, 0.1, 0);
                     for (LivingEntity e : Fx.near(p, cur, 1.3)) {
                         if (!hit.add(e.getUniqueId())) continue;
                         Fx.hurt(p, e, c.dmg(7));
@@ -94,8 +94,8 @@ public final class IcicleSpearAbilities implements WeaponAbilities {
             for (int i = 0; i < 14; i++) {
                 double a = 2 * Math.PI * i / 14;
                 Location l = o.clone().add(Math.cos(a) * ring, 0, Math.sin(a) * ring);
-                w.spawnParticle(Particle.BLOCK, l, 4, 0.1, 0.6, 0.1, 0, Material.PACKED_ICE.createBlockData());
-                w.spawnParticle(Particle.END_ROD, l, 1, 0, 0.8, 0, 0.02);
+                Fx.sp(w, Particle.BLOCK, l, 4, 0.1, 0.6, 0.1, 0, Material.PACKED_ICE.createBlockData());
+                Fx.sp(w, Particle.END_ROD, l, 1, 0, 0.8, 0, 0.02);
             }
         }
         for (LivingEntity e : Fx.near(p, o, r)) {

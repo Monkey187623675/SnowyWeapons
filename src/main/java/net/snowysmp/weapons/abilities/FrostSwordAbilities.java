@@ -41,14 +41,12 @@ public final class FrostSwordAbilities implements WeaponAbilities {
         for (double dist = 1; dist <= range; dist += 0.7) {
             double spread = dist * 0.45;
             Location l = eye.clone().add(d.clone().multiply(dist));
-            w.spawnParticle(Particle.SNOWFLAKE, l, 6, spread * 0.5, spread * 0.3, spread * 0.5, 0.02);
-            w.spawnParticle(Particle.CLOUD, l, 2, spread * 0.4, 0.2, spread * 0.4, 0.01);
+            Fx.sp(w, Particle.SNOWFLAKE, l, 6, spread * 0.5, spread * 0.3, spread * 0.5, 0.02);
+            Fx.sp(w, Particle.CLOUD, l, 2, spread * 0.4, 0.2, spread * 0.4, 0.01);
         }
         for (LivingEntity t : Fx.cone(p, range, 28)) {
-            Fx.hurt(p, t, c.dmg(5));
-            Fx.slow(t, 60 + c.tier * 10, c.tier >= 3 ? 2 : 1);
-            Fx.freeze(t, 60);
-            t.setVelocity(t.getVelocity().add(d.clone().setY(0.2).multiply(0.5)));
+            Fx.hurt(p, t, c.dmg(3));
+            Fx.freeze(t, 50);
         }
         Fx.sound(p.getLocation(), "minecraft:entity.player.hurt_freeze", 1f, 1.2f);
         Fx.sound(p.getLocation(), "minecraft:entity.player.attack.sweep", 1f, 0.8f);
@@ -81,14 +79,14 @@ public final class FrostSwordAbilities implements WeaponAbilities {
                     new Vector3f((float) (-size / 2), 0f, (float) (-size / 2)), new AxisAngle4f(),
                     new Vector3f((float) size, (float) size, (float) size), new AxisAngle4f()));
                 Location center = cur.clone().add(0, size / 2, 0);
-                w.spawnParticle(Particle.SNOWFLAKE, center, 6, size / 2, size / 2, size / 2, 0.02);
-                w.spawnParticle(Particle.ITEM_SNOWBALL, center, 4, size / 2, size / 3, size / 2, 0.01);
+                Fx.sp(w, Particle.SNOWFLAKE, center, 6, size / 2, size / 2, size / 2, 0.02);
+                Fx.sp(w, Particle.ITEM_SNOWBALL, center, 4, size / 2, size / 3, size / 2, 0.01);
                 if (t % 4 == 0) Fx.sound(cur, "minecraft:block.snow.break", 0.8f, 0.7f);
                 for (LivingEntity e : Fx.near(p, center, size * 0.9 + 0.4)) {
                     if (!hit.add(e.getUniqueId())) continue;
-                    Fx.hurt(p, e, c.dmg(4 + size));
-                    Fx.slow(e, 60, 1);
-                    e.setVelocity(new Vector(dir.getX() * 0.4, 0.9, dir.getZ() * 0.4));
+                    Fx.hurt(p, e, c.dmg(2 + size * 0.6));
+                    Fx.freeze(e, 60);
+                    e.setVelocity(new Vector(dir.getX() * 0.15, 0.25, dir.getZ() * 0.15));
                 }
             }
             private void end() {
@@ -117,8 +115,8 @@ public final class FrostSwordAbilities implements WeaponAbilities {
             }
         }.runTaskTimer(Fx.pl(), 0L, 1L);
         for (LivingEntity e : Fx.near(p, o, r)) {
-            Fx.hurt(p, e, c.dmg(6));
-            Fx.root(e, 40 + c.tier * 10);
+            Fx.hurt(p, e, c.dmg(3.5));
+            Fx.freezeLock(e, 20 + c.tier * 4);
             Fx.iceBurst(e.getLocation().add(0, 1, 0), 16);
         }
         Fx.sound(o, "minecraft:block.glass.break", 1f, 0.7f);
@@ -142,7 +140,7 @@ public final class FrostSwordAbilities implements WeaponAbilities {
             d.setItemStack(shown);
             d.setPersistent(false);
         });
-        int stormTicks = c.ticks(6);
+        int stormTicks = c.ticks(4);
         double radius = c.range(5);
         Fx.sound(p.getLocation(), "minecraft:item.trident.throw", 1f, 0.7f);
         new BukkitRunnable() {
@@ -165,13 +163,12 @@ public final class FrostSwordAbilities implements WeaponAbilities {
                 }
             }
             private void storm(int s) {
-                w.spawnParticle(Particle.SNOWFLAKE, target, 40, radius / 2, 1.8, radius / 2, 0.08);
-                w.spawnParticle(Particle.CLOUD, target, 6, radius / 2, 0.8, radius / 2, 0.02);
-                w.spawnParticle(Particle.WHITE_ASH, target, 30, radius / 2, 2, radius / 2, 0.1);
+                Fx.sp(w, Particle.SNOWFLAKE, target, 40, radius / 2, 1.8, radius / 2, 0.08);
+                Fx.sp(w, Particle.CLOUD, target, 6, radius / 2, 0.8, radius / 2, 0.02);
+                Fx.sp(w, Particle.WHITE_ASH, target, 30, radius / 2, 2, radius / 2, 0.1);
                 if (s % 10 == 0) {
                     for (LivingEntity e : Fx.near(p, target, radius)) {
-                        Fx.hurt(p, e, c.dmg(2.5));
-                        Fx.slow(e, 40, 1);
+                        Fx.hurt(p, e, c.dmg(1.5));
                         Fx.freeze(e, 40);
                     }
                     Fx.sound(target, "minecraft:entity.breeze.wind_burst", 0.6f, 1.4f);

@@ -16,6 +16,7 @@ public final class SnowyWeapons extends JavaPlugin {
     public static SnowyWeapons get() { return inst; }
 
     public TaskManager tasks;
+    public Progression progression;
     public final Cooldowns cooldowns = new Cooldowns();
     public final Map<WeaponType, WeaponAbilities> abilities = new EnumMap<>(WeaponType.class);
     private PackHost packHost;
@@ -25,6 +26,8 @@ public final class SnowyWeapons extends JavaPlugin {
         inst = this;
         saveDefaultConfig();
         ItemFactory.init(this);
+        progression = new Progression(this);
+        Fx.loadConfig();
         tasks = new TaskManager(this);
 
         abilities.put(WeaponType.FROST_SWORD, new FrostSwordAbilities());
@@ -65,6 +68,8 @@ public final class SnowyWeapons extends JavaPlugin {
     public void reload() {
         reloadConfig();
         tasks.load();
+        progression.load();
+        Fx.loadConfig();
     }
 
     // ---------- helpers ----------
@@ -81,7 +86,8 @@ public final class SnowyWeapons extends JavaPlugin {
         int tier = ItemFactory.tier(item);
         double dmgPer = getConfig().getDouble("scaling.damage-per-tier", 0.15);
         double rngPer = getConfig().getDouble("scaling.range-per-tier", 0.12);
-        double dmg = (1 + dmgPer * (tier - 1)) * rarityMult(w, "damage-multiplier");
+        double dmg = (1 + dmgPer * (tier - 1)) * rarityMult(w, "damage-multiplier")
+            * getConfig().getDouble("weapons." + w.id + ".damage-multiplier", 1.0);
         double rng = 1 + rngPer * (tier - 1) + (w.rarity == Rarity.LEGENDARY ? 0.2 : 0);
         return new Ctx(p, w, tier, item, dmg, rng);
     }
@@ -93,10 +99,12 @@ public final class SnowyWeapons extends JavaPlugin {
     }
 
     public WeaponType randomWeapon() {
+        // legendaries are event-only and never part of the random pool
         double total = 0;
-        for (WeaponType w : WeaponType.values()) total += getConfig().getDouble("weapons." + w.id + ".weight", 10);
+        for (WeaponType w : WeaponType.values()) if (w.rarity == Rarity.COMMON) total += getConfig().getDouble("weapons." + w.id + ".weight", 10);
         double r = new Random().nextDouble() * total;
         for (WeaponType w : WeaponType.values()) {
+            if (w.rarity != Rarity.COMMON) continue;
             r -= getConfig().getDouble("weapons." + w.id + ".weight", 10);
             if (r <= 0) return w;
         }
