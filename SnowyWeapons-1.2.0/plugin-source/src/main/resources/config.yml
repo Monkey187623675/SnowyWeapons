@@ -1,0 +1,110 @@
+# ===================== SnowyWeapons config =====================
+spawn:
+  give-on-first-join: true
+  mode: random          # random / choose pick from the 4 COMMON weapons only. Blizzard Blade and Polar Trident are event-only.
+  soulbound: true       # weapons never drop on death and return on respawn
+
+resource-pack:
+  enabled: true
+  # Option A (default): the plugin hosts the pack itself on this port. Make sure the port is open/allocated on your host.
+  host:
+    enabled: true
+    port: 8765
+    public-address: ""  # your server's public IP or domain, e.g. "123.45.67.89"
+  # Option B: host SnowyWeaponsPack.zip yourself and put the direct link here (set host.enabled: false)
+  url: ""
+  sha1: ""              # only needed for Option B (optional)
+  force: false
+
+# Tier unlocks by server day. Day 1 = the day you set with /snowy startday (defaults to the first day the plugin ran).
+# Index = day, value = highest tier allowed that day. Day 5+ = Tier V.
+progression:
+  enabled: true
+  start-date: ""        # optional override, e.g. "2026-12-01". Or use /snowy startday <date|today>
+  timezone: ""          # optional, e.g. "America/New_York". Empty = server timezone
+  max-tier-by-day: [1, 2, 3, 4, 5]
+
+# Craftable upgrade token: right-click it while carrying a Snowy weapon to raise the weapon one tier.
+tokens:
+  enabled: true
+  respect-day-cap: true   # a token can't push a weapon past today's tier cap (see progression)
+  max-tier: 5             # highest tier a token can raise a weapon to (set 4 to keep Tier V for the boss task)
+  recipe:                 # crafting table. Letters in shape must match the ingredients below.
+    shape: ["BDB", "DND", "BDB"]
+    ingredients:
+      "B": BLUE_ICE
+      "D": DIAMOND
+      "N": NETHERITE_INGOT
+
+effects:
+  particle-multiplier: 1.5   # 0 = no particles, 1 = light, 1.5 = default, 3 = heavy
+  advanced-visuals: true     # rune circles, ice spikes, slashes, funnels, lightning. Turn off if clients lag
+
+scaling:
+  damage-per-tier: 0.15     # +15% ability/melee damage per tier above I
+  range-per-tier: 0.12      # +12% range/radius per tier above I
+  cooldown-reduction-per-tier: 0.04
+
+# Base cooldowns in seconds (can be overridden per weapon with weapons.<id>.cooldowns)
+cooldowns:
+  ability-1: 6
+  ability-2: 10
+  ability-3: 25
+  ability-4: 90
+
+rarity:
+  common:
+    damage-multiplier: 1.0
+    cooldown-multiplier: 1.0
+    task-multiplier: 1.0
+  legendary:
+    damage-multiplier: 1.25
+    cooldown-multiplier: 0.8
+    task-multiplier: 1.25
+
+# Task types: KILL_MOB, KILL_PLAYER, KILL_ENTITY (entities:), BOSS (entities:), CRAFT (item:)
+weapons:
+  frost_sword:
+    weight: 21
+    damage-multiplier: 0.7     # nerfed
+    cooldown-multiplier: 1.5   # nerfed
+    tasks:
+      2: [ {type: KILL_MOB, amount: 25} ]
+      3: [ {type: KILL_MOB, amount: 50}, {type: CRAFT, item: SNOW_BLOCK, amount: 16} ]
+      4: [ {type: KILL_ENTITY, entities: [STRAY, POLAR_BEAR], amount: 10}, {type: CRAFT, item: PACKED_ICE, amount: 4} ]
+      5: [ {type: BOSS, entities: [WITHER, WARDEN, ENDER_DRAGON, ELDER_GUARDIAN], amount: 1} ]
+  blizzard_blade:
+    weight: 0      # event-only: only ONE exists. Hand it out with /snowy give <player> blizzard_blade
+    tasks:
+      2: [ {type: KILL_MOB, amount: 25} ]
+      3: [ {type: KILL_MOB, amount: 50}, {type: CRAFT, item: BLUE_ICE, amount: 4} ]
+      4: [ {type: KILL_ENTITY, entities: [BREEZE, STRAY, PHANTOM], amount: 10}, {type: CRAFT, item: PACKED_ICE, amount: 8} ]
+      5: [ {type: BOSS, entities: [WARDEN, ENDER_DRAGON], amount: 1} ]
+  glacier_axe:
+    weight: 21
+    tasks:
+      2: [ {type: KILL_MOB, amount: 25} ]
+      3: [ {type: KILL_MOB, amount: 50}, {type: CRAFT, item: BLUE_ICE, amount: 4} ]
+      4: [ {type: KILL_ENTITY, entities: [WITHER_SKELETON, PIGLIN_BRUTE], amount: 5}, {type: CRAFT, item: ANVIL, amount: 1} ]
+      5: [ {type: BOSS, entities: [WITHER, WARDEN, ENDER_DRAGON, ELDER_GUARDIAN], amount: 1} ]
+  yeti_cleaver:
+    weight: 21
+    tasks:
+      2: [ {type: KILL_MOB, amount: 25} ]
+      3: [ {type: KILL_MOB, amount: 50}, {type: CRAFT, item: WHITE_WOOL, amount: 16} ]
+      4: [ {type: KILL_ENTITY, entities: [RAVAGER, VINDICATOR, EVOKER], amount: 5}, {type: CRAFT, item: CAULDRON, amount: 2} ]
+      5: [ {type: BOSS, entities: [WITHER, WARDEN, ENDER_DRAGON, ELDER_GUARDIAN], amount: 1} ]
+  icicle_spear:
+    weight: 21
+    tasks:
+      2: [ {type: KILL_MOB, amount: 25} ]
+      3: [ {type: KILL_MOB, amount: 50}, {type: CRAFT, item: PACKED_ICE, amount: 4} ]
+      4: [ {type: KILL_ENTITY, entities: [PILLAGER, PHANTOM], amount: 8}, {type: CRAFT, item: CROSSBOW, amount: 1} ]
+      5: [ {type: BOSS, entities: [WITHER, WARDEN, ENDER_DRAGON, ELDER_GUARDIAN], amount: 1} ]
+  polar_trident:
+    weight: 0      # event-only: only ONE exists. Hand it out with /snowy give <player> polar_trident
+    tasks:
+      2: [ {type: KILL_MOB, amount: 25} ]
+      3: [ {type: KILL_MOB, amount: 50}, {type: CRAFT, item: BLUE_ICE, amount: 4} ]
+      4: [ {type: KILL_ENTITY, entities: [DROWNED, GUARDIAN], amount: 15}, {type: CRAFT, item: PRISMARINE_BRICKS, amount: 8} ]
+      5: [ {type: BOSS, entities: [ELDER_GUARDIAN, WARDEN], amount: 1} ]
