@@ -131,7 +131,7 @@ public final class TaskManager {
         celebrate(p, w, tier + 1);
     }
 
-    private void celebrate(Player p, WeaponType w, int newTier) {
+    public void celebrate(Player p, WeaponType w, int newTier) {
         p.showTitle(Title.title(
             ItemFactory.line("<aqua><bold>TIER " + ItemFactory.ROMAN[newTier - 1]),
             ItemFactory.line("<white>" + w.display + " <gray>is now <aqua>" + ItemFactory.TIER_NAMES[newTier - 1])));

@@ -6,6 +6,7 @@ import net.snowysmp.weapons.SnowyWeapons;
 import net.snowysmp.weapons.WeaponType;
 import net.snowysmp.weapons.abilities.Auras;
 import net.snowysmp.weapons.abilities.Fx;
+import net.snowysmp.weapons.abilities.WhiteoutDesignatorAbilities;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.attribute.Attribute;
@@ -74,6 +75,10 @@ public final class CombatListener implements Listener {
                     dmg += 3 + tier;
                     Fx.sp(t.getWorld(), Particle.CRIT, t.getLocation().add(0, 1, 0), 15, 0.3, 0.4, 0.3, 0.3);
                 }
+            }
+            case WHITEOUT_DESIGNATOR -> {
+                if (WhiteoutDesignatorAbilities.isMarked(t)) dmg *= 1.10;
+                WhiteoutDesignatorAbilities.mark(t, 120);
             }
             case POLAR_TRIDENT -> {
                 boolean wet = p.isInWater() || p.getWorld().hasStorm() || p.getLocation().getBlock().getTemperature() < 0.15;

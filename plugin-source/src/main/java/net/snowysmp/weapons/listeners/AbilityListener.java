@@ -39,6 +39,7 @@ public final class AbilityListener implements Listener {
         EquipmentSlot hand = e.getHand();
         if (hand == null) return;
         Player p = e.getPlayer();
+        if (hand == EquipmentSlot.OFF_HAND && ItemFactory.isToken(p.getInventory().getItemInMainHand())) return;
         ItemStack it = hand == EquipmentSlot.HAND ? p.getInventory().getItemInMainHand() : p.getInventory().getItemInOffHand();
         WeaponType w = ItemFactory.typeOf(it);
         if (w == null || !w.clickAbilities()) return;   // the spear keeps vanilla right-click (lunge / jab)

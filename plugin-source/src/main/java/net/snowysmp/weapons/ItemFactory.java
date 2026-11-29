@@ -27,12 +27,35 @@ public final class ItemFactory {
     private static final int[] UNLOCK = {1, 1, 3, 5};
 
     private static SnowyWeapons pl;
-    private static NamespacedKey WEAPON, TIER;
+    private static NamespacedKey WEAPON, TIER, TOKEN;
 
     public static void init(SnowyWeapons p) {
         pl = p;
         WEAPON = new NamespacedKey(p, "weapon");
         TIER = new NamespacedKey(p, "tier");
+        TOKEN = new NamespacedKey(p, "token");
+    }
+
+    /** Craftable upgrade token. Base is a rabbit foot (no crafting uses) shown with a prismarine-crystal model. */
+    public static ItemStack createToken(int amount) {
+        ItemStack it = new ItemStack(Material.RABBIT_FOOT, Math.max(1, amount));
+        ItemMeta m = it.getItemMeta();
+        m.getPersistentDataContainer().set(TOKEN, PersistentDataType.BYTE, (byte) 1);
+        m.displayName(line("<aqua><bold>Frost Upgrade Token"));
+        m.lore(List.of(
+            line("<gray>Right-click while carrying a Snowy weapon"),
+            line("<gray>to raise it by <white>one tier<gray>."),
+            line(""),
+            line("<dark_aqua>Consumed on use")));
+        m.setItemModel(NamespacedKey.fromString("minecraft:prismarine_crystals"));
+        m.setEnchantmentGlintOverride(true);
+        it.setItemMeta(m);
+        return it;
+    }
+
+    public static boolean isToken(ItemStack it) {
+        return it != null && it.getType() == Material.RABBIT_FOOT && it.hasItemMeta()
+            && it.getItemMeta().getPersistentDataContainer().has(TOKEN, PersistentDataType.BYTE);
     }
 
     public static NamespacedKey progressKey(int tier, int idx) {

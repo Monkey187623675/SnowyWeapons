@@ -215,6 +215,7 @@ public final class Vfx {
             case YETI_CLEAVER -> yeti(c, slot);
             case ICICLE_SPEAR -> spear(c, slot);
             case POLAR_TRIDENT -> trident(c, slot);
+            case WHITEOUT_DESIGNATOR -> { }   // drawn by WhiteoutDesignatorAbilities itself
         }
     }
 

@@ -24,6 +24,18 @@ progression:
   timezone: ""          # optional, e.g. "America/New_York". Empty = server timezone
   max-tier-by-day: [1, 2, 3, 4, 5]
 
+# Craftable upgrade token: right-click it while carrying a Snowy weapon to raise the weapon one tier.
+tokens:
+  enabled: true
+  respect-day-cap: true   # a token can't push a weapon past today's tier cap (see progression)
+  max-tier: 5             # highest tier a token can raise a weapon to (set 4 to keep Tier V for the boss task)
+  recipe:                 # crafting table. Letters in shape must match the ingredients below.
+    shape: ["BDB", "DND", "BDB"]
+    ingredients:
+      "B": BLUE_ICE
+      "D": DIAMOND
+      "N": NETHERITE_INGOT
+
 effects:
   particle-multiplier: 1.5   # 0 = no particles, 1 = light, 1.5 = default, 3 = heavy
   advanced-visuals: true     # rune circles, ice spikes, slashes, funnels, lightning. Turn off if clients lag
@@ -96,3 +108,19 @@ weapons:
       3: [ {type: KILL_MOB, amount: 50}, {type: CRAFT, item: BLUE_ICE, amount: 4} ]
       4: [ {type: KILL_ENTITY, entities: [DROWNED, GUARDIAN], amount: 15}, {type: CRAFT, item: PRISMARINE_BRICKS, amount: 8} ]
       5: [ {type: BOSS, entities: [ELDER_GUARDIAN, WARDEN], amount: 1} ]
+  whiteout_designator:
+    weight: 0      # event-only: only ONE exists. Hand it out with /snowy give <player> whiteout_designator
+    cooldowns:     # seconds (before tier / legendary reductions)
+      ability-1: 12
+      ability-2: 20
+      ability-3: 45
+      ability-4: 300
+    tasks:
+      2: [ {type: KILL_MOB, amount: 25} ]
+      3: [ {type: KILL_MOB, amount: 50}, {type: CRAFT, item: BLUE_ICE, amount: 4} ]
+      4: [ {type: KILL_ENTITY, entities: [STRAY, BREEZE, WITHER_SKELETON], amount: 10}, {type: CRAFT, item: BEACON, amount: 1} ]
+      5: [ {type: BOSS, entities: [WITHER, WARDEN, ENDER_DRAGON], amount: 1} ]
+
+# Whiteout Designator safety
+designator:
+  disabled-worlds: []      # e.g. ["spawn", "lobby"]: the Designator does nothing in these worlds
