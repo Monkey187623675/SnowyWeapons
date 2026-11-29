@@ -42,6 +42,7 @@ public final class SnowyWeapons extends JavaPlugin {
         abilities.put(WeaponType.YETI_CLEAVER, new YetiCleaverAbilities());
         abilities.put(WeaponType.ICICLE_SPEAR, new IcicleSpearAbilities());
         abilities.put(WeaponType.POLAR_TRIDENT, new PolarTridentAbilities());
+        abilities.put(WeaponType.WHITEOUT_DESIGNATOR, new WhiteoutDesignatorAbilities());
 
         var pm = getServer().getPluginManager();
         pm.registerEvents(new JoinListener(this), this);

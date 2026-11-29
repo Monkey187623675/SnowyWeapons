@@ -71,6 +71,14 @@ public final class Auras {
                 Fx.dust(h, rgb, 1.0f, n, 0.2);
                 if (t % 4 == 0) Fx.sp(wd, Particle.SNOWFLAKE, h, 3, 0.3, 0.3, 0.3, 0.01);
             }
+            case WHITEOUT_DESIGNATOR -> {
+                double sa = t * 0.5;   // little satellite orbiting above the player
+                Location sat = body.clone().add(Math.cos(sa) * 0.9, 2.5 + Math.sin(sa * 0.7) * 0.2, Math.sin(sa) * 0.9);
+                Fx.sp(wd, Particle.END_ROD, sat, 1, 0, 0, 0, 0);
+                Fx.dust(sat, rgb, 1.0f, 1, 0.02);
+                Fx.sp(wd, Particle.SNOWFLAKE, h, n, 0.2, 0.25, 0.2, 0.01);
+                if (t % 8 == 0) Fx.sp(wd, Particle.CLOUD, h, 2, 0.1, 0.1, 0.1, 0.01);
+            }
             case POLAR_TRIDENT -> {
                 for (int i = 0; i < n; i++) {
                     double aa = a + i * 2.5;
@@ -124,6 +132,7 @@ public final class Auras {
             case YETI_CLEAVER -> { Fx.sp(wd, Particle.WHITE_ASH, c, 12, 0.4, 0.5, 0.4, 0.02); Fx.sp(wd, Particle.BLOCK, c, 10, 0.3, 0.4, 0.3, 0, Material.SNOW_BLOCK.createBlockData()); }
             case ICICLE_SPEAR -> Fx.sp(wd, Particle.END_ROD, c, 10, 0.3, 0.4, 0.3, 0.1);
             case POLAR_TRIDENT -> Fx.sp(wd, Particle.SPLASH, c, 18, 0.4, 0.5, 0.4, 0.1);
+            case WHITEOUT_DESIGNATOR -> { Fx.sp(wd, Particle.SNOWFLAKE, c, 14, 0.4, 0.5, 0.4, 0.05); Fx.sp(wd, Particle.END_ROD, c, 6, 0.3, 0.4, 0.3, 0.08); }
         }
         Vfx.ring(t.getLocation().add(0, 0.1, 0), 0.9, 14, 0, Vfx.ICE, Vfx.SNOW);
         if (tier >= 4) Fx.sp(wd, Particle.SWEEP_ATTACK, c, 1, 0, 0, 0, 0);

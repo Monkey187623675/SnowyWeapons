@@ -20,7 +20,10 @@ public enum WeaponType {
         new String[]{"Piercing Thrust", "Icicle Throw", "Frost Vault", "Frozen Volley"}),
     POLAR_TRIDENT("polar_trident", "Polar Trident", Rarity.LEGENDARY, Material.DIAMOND_SWORD, "#5ee6ff",
         "Permafrost", "Freezes water you walk on, water breathing, chill aura, bonus damage in water/rain/snow.",
-        new String[]{"Glacier Wave", "Ice Harpoon", "Frozen Cage", "Leviathan Maelstrom"});
+        new String[]{"Glacier Wave", "Ice Harpoon", "Frozen Cage", "Leviathan Maelstrom"}),
+    WHITEOUT_DESIGNATOR("whiteout_designator", "Whiteout Designator", Rarity.LEGENDARY, Material.DIAMOND_SWORD, "#bfe9ff",
+        "Uplink", "Hits lock onto enemies for 6s: they glow and take 10% more damage from you.",
+        new String[]{"Snowfall Strike", "Cold Front", "Whiteout Barrage", "Orbital Blizzard"});
 
     public final String id, display, color, passive, passiveDesc;
     public final Rarity rarity;

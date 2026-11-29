@@ -118,7 +118,7 @@ public final class SnowyCommand implements CommandExecutor, TabCompleter {
                 if (!admin) { msg(s, "<red>No permission."); return true; }
                 if (a.length >= 3 && a[1].equalsIgnoreCase("release")) {
                     WeaponType w = WeaponType.byId(a[2]);
-                    if (w == null || w.rarity != Rarity.LEGENDARY) { msg(s, "<red>Use blizzard_blade or polar_trident."); return true; }
+                    if (w == null || w.rarity != Rarity.LEGENDARY) { msg(s, "<red>Use blizzard_blade, polar_trident or whiteout_designator."); return true; }
                     pl.progression.releaseLegendary(w);
                     msg(s, "<green>" + w.display + " released - it can be given out again.");
                 } else {
@@ -152,7 +152,7 @@ public final class SnowyCommand implements CommandExecutor, TabCompleter {
         } else if (s.hasPermission("snowy.admin") && a.length == 2 && a[0].equalsIgnoreCase("legendary")) {
             out.add("release");
         } else if (s.hasPermission("snowy.admin") && a.length == 3 && a[0].equalsIgnoreCase("legendary")) {
-            out.addAll(List.of("blizzard_blade", "polar_trident"));
+            out.addAll(List.of("blizzard_blade", "polar_trident", "whiteout_designator"));
         } else if (s.hasPermission("snowy.admin") && a.length == 2 && a[0].equalsIgnoreCase("startday")) {
             out.add("today");
         } else if (s.hasPermission("snowy.admin") && a.length == 3 && a[0].equalsIgnoreCase("settier")) {
