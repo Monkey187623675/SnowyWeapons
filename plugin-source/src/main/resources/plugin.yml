@@ -1,0 +1,13 @@
+name: SnowyWeapons
+version: 1.1.1
+main: net.snowysmp.weapons.SnowyWeapons
+api-version: '1.21.11'
+description: Six tiered, rankable magical weapons for Snowy SMP.
+commands:
+  snowy:
+    description: SnowyWeapons main command
+    usage: /snowy <progress|choose|day|give|settier|startday|legendary|reload>
+permissions:
+  snowy.admin:
+    description: Admin commands
+    default: op
