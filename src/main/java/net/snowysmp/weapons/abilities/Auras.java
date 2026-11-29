@@ -125,6 +125,8 @@ public final class Auras {
             case ICICLE_SPEAR -> Fx.sp(wd, Particle.END_ROD, c, 10, 0.3, 0.4, 0.3, 0.1);
             case POLAR_TRIDENT -> Fx.sp(wd, Particle.SPLASH, c, 18, 0.4, 0.5, 0.4, 0.1);
         }
+        Vfx.ring(t.getLocation().add(0, 0.1, 0), 0.9, 14, 0, Vfx.ICE, Vfx.SNOW);
         if (tier >= 4) Fx.sp(wd, Particle.SWEEP_ATTACK, c, 1, 0, 0, 0, 0);
+        if (tier >= 5) Vfx.circle(t.getLocation(), 1.4, 0);
     }
 }

@@ -29,6 +29,7 @@ public final class JoinListener implements Listener {
             if (!p.isOnline()) return;
             if (pl.packHost() != null) pl.packHost().send(p);
             pl.tasks.checkUpgrade(p);
+            p.discoverRecipe(new NamespacedKey(pl, SnowyWeapons.TOKEN_RECIPE_KEY));
             if (!pl.getConfig().getBoolean("spawn.give-on-first-join", true)) return;
             if (p.getPersistentDataContainer().has(received, PersistentDataType.BYTE)) return;
             if (SnowyWeapons.hasAnyWeapon(p)) { markReceived(pl, p); return; }

@@ -5,6 +5,7 @@ import net.snowysmp.weapons.SnowyWeapons;
 import net.snowysmp.weapons.WeaponType;
 import net.snowysmp.weapons.abilities.Auras;
 import net.snowysmp.weapons.abilities.Ctx;
+import net.snowysmp.weapons.abilities.Vfx;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -38,6 +39,7 @@ public final class AbilityListener implements Listener {
         EquipmentSlot hand = e.getHand();
         if (hand == null) return;
         Player p = e.getPlayer();
+        if (hand == EquipmentSlot.OFF_HAND && ItemFactory.isToken(p.getInventory().getItemInMainHand())) return;
         ItemStack it = hand == EquipmentSlot.HAND ? p.getInventory().getItemInMainHand() : p.getInventory().getItemInOffHand();
         WeaponType w = ItemFactory.typeOf(it);
         if (w == null || !w.clickAbilities()) return;   // the spear keeps vanilla right-click (lunge / jab)
@@ -110,6 +112,7 @@ public final class AbilityListener implements Listener {
         if (!used) return;
 
         Auras.cast(p, w, slot);
+        try { Vfx.cast(ctx, slot); } catch (Exception ex) { pl.getLogger().warning("Visual error (" + key + "): " + ex); }
         double base = pl.abilityCooldownSeconds(w, slot);
         double reduce = 1 - pl.getConfig().getDouble("scaling.cooldown-reduction-per-tier", 0.04) * (tier - 1);
         double secs = base * Math.max(0.4, reduce) * pl.rarityMult(w, "cooldown-multiplier")

@@ -24,8 +24,21 @@ progression:
   timezone: ""          # optional, e.g. "America/New_York". Empty = server timezone
   max-tier-by-day: [1, 2, 3, 4, 5]
 
+# Craftable upgrade token: right-click it while carrying a Snowy weapon to raise the weapon one tier.
+tokens:
+  enabled: true
+  respect-day-cap: true   # a token can't push a weapon past today's tier cap (see progression)
+  max-tier: 5             # highest tier a token can raise a weapon to (set 4 to keep Tier V for the boss task)
+  recipe:                 # crafting table. Letters in shape must match the ingredients below.
+    shape: ["BDB", "DND", "BDB"]
+    ingredients:
+      "B": BLUE_ICE
+      "D": DIAMOND
+      "N": NETHERITE_INGOT
+
 effects:
   particle-multiplier: 1.5   # 0 = no particles, 1 = light, 1.5 = default, 3 = heavy
+  advanced-visuals: true     # rune circles, ice spikes, slashes, funnels, lightning. Turn off if clients lag
 
 scaling:
   damage-per-tier: 0.15     # +15% ability/melee damage per tier above I

@@ -73,6 +73,7 @@ public final class GlacierAxeAbilities implements WeaponAbilities {
         Location origin = p.getLocation();
         Fx.iceBurst(origin.clone().add(0, 0.5, 0), 50);
         Fx.sound(origin, "minecraft:entity.generic.explode", 1f, 1.2f);
+        Vfx.slamLanding(c, origin, d, c.range(10));
         for (LivingEntity e : Fx.near(p, origin, 3)) {
             Fx.hurt(p, e, c.dmg(6));
             e.setVelocity(new Vector(0, 0.8, 0));

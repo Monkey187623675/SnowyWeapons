@@ -83,6 +83,23 @@ public final class SnowyCommand implements CommandExecutor, TabCompleter {
                     msg(s, "<green>Tier set.");
                 } catch (NumberFormatException e) { msg(s, "<red>Tier must be 1-5."); }
             }
+            case "token" -> {
+                if (!admin) { msg(s, "<red>No permission."); return true; }
+                if (a.length < 2) { msg(s, "<red>/snowy token <player> [amount]"); return true; }
+                Player t = Bukkit.getPlayerExact(a[1]);
+                if (t == null) { msg(s, "<red>Unknown player."); return true; }
+                int amt = 1;
+                if (a.length > 2) try { amt = Math.max(1, Math.min(64, Integer.parseInt(a[2]))); } catch (NumberFormatException ignored) {}
+                t.getInventory().addItem(ItemFactory.createToken(amt)).values().forEach(i -> t.getWorld().dropItemNaturally(t.getLocation(), i));
+                msg(s, "<green>Gave " + amt + " Frost Upgrade Token(s) to " + t.getName());
+            }
+            case "recipe" -> {
+                if (!pl.getConfig().getBoolean("tokens.enabled", true)) { msg(s, "<red>Upgrade tokens are disabled."); return true; }
+                msg(s, "<aqua><bold>Frost Upgrade Token recipe <gray>(crafting table):");
+                for (String row : pl.tokenShape()) msg(s, "<white>  " + row);
+                for (var en : pl.tokenIngredients().entrySet()) msg(s, "<gray>  " + en.getKey() + " = <white>" + en.getValue());
+                msg(s, "<gray>Right-click the token while carrying a Snowy weapon to raise it one tier.");
+            }
             case "day" -> {
                 msg(s, "<aqua>Day <white>" + pl.progression.day() + "<aqua> - weapons can reach up to <white>Tier "
                     + ItemFactory.ROMAN[pl.progression.maxTier() - 1] + "<aqua> (started " + pl.progression.startDate() + ").");
@@ -117,7 +134,7 @@ public final class SnowyCommand implements CommandExecutor, TabCompleter {
                 pl.reload();
                 msg(s, "<green>SnowyWeapons reloaded.");
             }
-            default -> msg(s, "<gray>/snowy <progress|choose|day" + (admin ? "|give|settier|startday|legendary|reload" : "") + ">");
+            default -> msg(s, "<gray>/snowy <progress|choose|day|recipe" + (admin ? "|give|settier|startday|legendary|reload" : "") + ">");
         }
         return true;
     }
@@ -126,9 +143,9 @@ public final class SnowyCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender s, Command c, String l, String[] a) {
         List<String> out = new ArrayList<>();
         if (a.length == 1) {
-            out.addAll(List.of("progress", "choose", "day"));
-            if (s.hasPermission("snowy.admin")) out.addAll(List.of("give", "settier", "startday", "legendary", "reload"));
-        } else if (s.hasPermission("snowy.admin") && a.length == 2 && (a[0].equalsIgnoreCase("give") || a[0].equalsIgnoreCase("settier"))) {
+            out.addAll(List.of("progress", "choose", "day", "recipe"));
+            if (s.hasPermission("snowy.admin")) out.addAll(List.of("give", "token", "settier", "startday", "legendary", "reload"));
+        } else if (s.hasPermission("snowy.admin") && a.length == 2 && (a[0].equalsIgnoreCase("give") || a[0].equalsIgnoreCase("settier") || a[0].equalsIgnoreCase("token"))) {
             for (Player p : Bukkit.getOnlinePlayers()) out.add(p.getName());
         } else if (s.hasPermission("snowy.admin") && a.length == 3 && a[0].equalsIgnoreCase("give")) {
             for (WeaponType w : WeaponType.values()) out.add(w.id);

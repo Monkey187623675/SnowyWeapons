@@ -3,11 +3,17 @@ package net.snowysmp.weapons;
 import net.snowysmp.weapons.abilities.*;
 import net.snowysmp.weapons.listeners.*;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
@@ -44,6 +50,8 @@ public final class SnowyWeapons extends JavaPlugin {
         pm.registerEvents(new ProgressListener(this), this);
         pm.registerEvents(new SoulboundListener(this), this);
         pm.registerEvents(new MiscListener(this), this);
+        pm.registerEvents(new TokenListener(this), this);
+        registerTokenRecipe();
 
         SnowyCommand cmd = new SnowyCommand(this);
         getCommand("snowy").setExecutor(cmd);
@@ -70,6 +78,53 @@ public final class SnowyWeapons extends JavaPlugin {
         tasks.load();
         progression.load();
         Fx.loadConfig();
+        registerTokenRecipe();
+    }
+
+    public static final String TOKEN_RECIPE_KEY = "upgrade_token";
+
+    /** Token recipe shape from config, falling back to the built-in default if the section is missing. */
+    public List<String> tokenShape() {
+        List<String> shape = getConfig().getStringList("tokens.recipe.shape");
+        return shape.isEmpty() || tokenIngredientsRaw().isEmpty() ? List.of("BDB", "DND", "BDB") : shape;
+    }
+
+    private Map<String, String> tokenIngredientsRaw() {
+        Map<String, String> map = new LinkedHashMap<>();
+        ConfigurationSection ing = getConfig().getConfigurationSection("tokens.recipe.ingredients");
+        if (ing != null) for (String k : ing.getKeys(false)) map.put(k, String.valueOf(ing.getString(k, "")));
+        return map;
+    }
+
+    public Map<String, String> tokenIngredients() {
+        Map<String, String> map = tokenIngredientsRaw();
+        if (map.isEmpty() || getConfig().getStringList("tokens.recipe.shape").isEmpty()) {
+            map = new LinkedHashMap<>();
+            map.put("B", "BLUE_ICE");
+            map.put("D", "DIAMOND");
+            map.put("N", "NETHERITE_INGOT");
+        }
+        return map;
+    }
+
+    public void registerTokenRecipe() {
+        NamespacedKey key = new NamespacedKey(this, TOKEN_RECIPE_KEY);
+        Bukkit.removeRecipe(key);
+        if (!getConfig().getBoolean("tokens.enabled", true)) return;
+        List<String> shape = tokenShape();
+        Map<String, String> ing = tokenIngredients();
+        try {
+            ShapedRecipe r = new ShapedRecipe(key, ItemFactory.createToken(1));
+            r.shape(shape.toArray(new String[0]));
+            for (Map.Entry<String, String> en : ing.entrySet()) {
+                Material m = Material.matchMaterial(en.getValue());
+                if (m == null || en.getKey().isEmpty()) { getLogger().warning("Unknown token ingredient for '" + en.getKey() + "' - recipe not registered."); return; }
+                r.setIngredient(en.getKey().charAt(0), m);
+            }
+            Bukkit.addRecipe(r);
+        } catch (Exception ex) {
+            getLogger().warning("Could not register the token recipe: " + ex.getMessage());
+        }
     }
 
     // ---------- helpers ----------
